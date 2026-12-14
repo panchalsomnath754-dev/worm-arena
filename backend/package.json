@@ -1,0 +1,17 @@
+{
+  "name": "worm-arena-complete-game",
+  "version": "3.0.0",
+  "description": "WORM ARENA – Ultimate 2D Landscape Snake Survival Multiplayer Game (HTML5 Canvas + Node.js 8-Player Authoritative Server)",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

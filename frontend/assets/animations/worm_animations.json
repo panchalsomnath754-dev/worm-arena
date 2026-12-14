@@ -1,0 +1,32 @@
+{
+  "version": "3.0",
+  "clips": {
+    "idle": {
+      "freq": 2.2,
+      "amp": 0.08,
+      "eyeBlinkInterval": 3.4
+    },
+    "locomotion": {
+      "slitherFreq": 6.5,
+      "slitherAmp": 0.14,
+      "headBob": 0.06
+    },
+    "turning": {
+      "bankRollMaxRad": 0.42,
+      "neckFlex": 0.25
+    },
+    "boost": {
+      "pulseFreq": 14.0,
+      "scaleWave": 0.16,
+      "trailRate": 45
+    },
+    "growth": {
+      "popScale": 1.28,
+      "duration": 0.35
+    },
+    "death": {
+      "scatterImpulse": 240.0,
+      "dissolveDuration": 0.75
+    }
+  }
+}

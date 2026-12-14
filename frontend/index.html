@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="screen-orientation" content="landscape" />
+  <title>WORM ARENA – Ultimate 2D Landscape Survival &amp; Multiplayer Game</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/menu.css" />
+  <link rel="stylesheet" href="css/game.css" />
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/GLTFLoader.js"></script>
+</head>
+<body>
+  <!-- Main 2D Landscape Arena Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Toast Notifications Container -->
+  <div id="toast-container"></div>
+
+  <!-- CINEMATIC LOADING SCREEN OVERLAY -->
+  <div id="loading-screen-overlay">
+    <canvas id="loading-scene-canvas"></canvas>
+    <div class="loading-vignette"></div>
+    <div class="loading-content-box">
+      <span class="loading-badge-top">⚡ ULTIMATE 2D SURVIVAL ARENA</span>
+      <h1 class="loading-logo-title">WORM ARENA</h1>
+      <p class="loading-logo-sub">105+ Original Skins • 8 Dynamic Arenas • 8-Player Multiplayer</p>
+
+      <div class="loading-progress-wrap">
+        <div class="loading-status-row">
+          <span id="loading-status-text">
+            <span class="loading-pulse-dot"></span>
+            <span>Preparing Worm Arena...</span>
+          </span>
+          <span id="loading-percentage">0%</span>
+        </div>
+        <div id="loading-progress-bar">
+          <div id="loading-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="loading-tip-text">
+        Tip: Collect Starlight Crystals and use Warp Portals to outmaneuver rival serpents!
+      </div>
+    </div>
+  </div>
+
+  <!-- PORTRAIT ORIENTATION FALLBACK / ROTATE DEVICE OVERLAY -->
+  <div id="rotate-device-overlay" class="hidden">
+    <div class="rotate-card">
+      <div class="rotate-icon-anim">📱🔄</div>
+      <h2 style="font-size:1.25rem; font-weight:900;">Rotate Device to Landscape</h2>
+      <p style="font-size:0.84rem; color:var(--text-muted); line-height:1.45;">
+        <strong>WORM ARENA</strong> automatically fits widescreen 16:9 – 20:9 horizontal landscape displays. Rotate your device horizontally or lock landscape fullscreen below.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px; width:100%; margin-top:4px;">
+        <button id="btn-lock-landscape" type="button" class="btn btn-primary" style="width:100%;">
+          🔒 Lock Landscape &amp; Fullscreen
+        </button>
+        <button id="btn-dismiss-rotate" type="button" class="btn" style="width:100%;">
+          Continue in Current View (Fallback)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN MENU OVERLAY (AUTO-FIT HORIZONTAL LANDSCAPE HUB) -->
+  <section id="main-menu-screen">
+    <div id="menu-fit-stage">
+      <header class="menu-top-bar">
+        <div class="profile-pill">
+          <span id="menu-level-badge" class="level-badge">LVL 1</span>
+          <div class="xp-progress-wrap">
+            <div style="display:flex; justify-content:space-between; font-size:0.7rem; font-weight:700;">
+              <span>Arena XP</span>
+              <span id="menu-xp-text">0 / 200 XP</span>
+            </div>
+            <div class="xp-bar-bg">
+              <div id="menu-xp-bar" class="xp-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="free-badge">🎁 FREE SHOP: ₹0 ALL 105+ ITEMS</span>
+          <div class="coin-pill">
+            <span>🪙</span>
+            <span id="menu-coins-display">500</span>
+          </div>
+          <button id="btn-quick-audio" type="button" class="btn btn-icon" title="Toggle Audio">🔊</button>
+          <button id="btn-quick-fullscreen" type="button" class="btn btn-icon" title="Landscape Fullscreen">⛶</button>
+        </div>
+      </header>
+
+      <div class="menu-center-wrap">
+        <!-- Left Hero Card: Logo, Name, Arena Map, 9 Game Modes & Play -->
+        <div class="hero-panel">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <h1 class="game-logo-title">WORM ARENA</h1>
+                <p class="game-logo-sub">Ultimate 2D Survival • 8 Arenas • 9 Modes • 8-Player Rooms</p>
+              </div>
+              <select id="arena-map-select" style="background:#0f172a; color:#38bdf8; border:1px solid var(--border-subtle); padding:6px 10px; border-radius:8px; font-weight:800; font-size:0.76rem;">
+                <option value="classic">🏟️ Classic Arena (Portals)</option>
+                <option value="neon">🌆 Neon Synth Arena</option>
+                <option value="jungle">🌴 Jungle Bio Arena</option>
+                <option value="desert">🏜️ Desert Mirage Arena</option>
+                <option value="ice">❄️ Sub-Zero Ice Arena</option>
+                <option value="space">🌌 Space Nebula Arena</option>
+                <option value="cyber">💻 Cyber Matrix Arena</option>
+                <option value="night">🌙 Night Stealth Arena</option>
+              </select>
+            </div>
+
+            <div class="input-row">
+              <input id="player-name-input" type="text" class="text-input" maxlength="16" placeholder="Enter Worm Name..." value="NovaWorm" />
+              <div class="hud-pill" style="min-width:105px; justify-content:center;">
+                <span class="hud-pill-label">Mode Record</span>
+                <span id="menu-best-score" class="hud-pill-value" style="color:#fde047;">0</span>
+              </div>
+            </div>
+
+            <div class="mode-grid" style="grid-template-columns: repeat(4, 1fr);">
+              <button type="button" class="mode-select-btn active" data-mode="classic">
+                <span class="mode-name">🏆 Classic Survival</span>
+                <span class="mode-tag">20 Rivals • No Time Limit</span>
+              </button>
+              <button type="button" class="mode-select-btn" data-mode="timed">
+                <span class="mode-name">⏱️ Time Challenge</span>
+                <span class="mode-tag">3:00 High-Score Blitz</span>
+              </button>
+              <button type="button" class="mode-select-btn" data-mode="endless">
+                <span class="mode-name">🔥 Endless Mode</span>
+                <span class="mode-tag">Escalating AI Waves</span>
+              </button>
+              <button type="button" class="mode-select-btn" data-mode="practice">
+                <span class="mode-name">🛡️ Practice Mode</span>
+                <span class="mode-tag">Non-Lethal Training</span>
+              </button>
+              <button type="button" class="mode-select-btn" data-mode="boss">
+                <span class="mode-name">🐉 Boss Arena</span>
+                <span class="mode-tag">Defeat Titan Leviathan</span>
+              </button>
+              <button type="button" class="mode-select-btn" data-mode="team">
+                <span class="mode-name">⚔️ Team Battle</span>
+                <span class="mode-tag">10v10 Red vs Emerald</span>
+              </button>
+              <button type="button" class="mode-select-btn" data-mode="tournament">
+                <span class="mode-name">🏅 Tournament</span>
+                <span class="mode-tag">3-Round Knockout Cup</span>
+              </button>
+              <button type="button" class="mode-select-btn" data-mode="public_mp">
+                <span class="mode-name">🌐 8P Multiplayer</span>
+                <span class="mode-tag">Public &amp; Private Rooms</span>
+              </button>
+            </div>
+
+            <div id="selected-mode-desc" class="mode-desc-banner">
+              Compete against 20 AI worms, feast on loot, and claim the #1 Arena Crown.
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button id="btn-play" type="button" class="btn btn-primary play-btn-large" style="flex:1.4;">
+              ▶ ENTER ARENA
+            </button>
+            <button id="btn-open-multiplayer" type="button" class="btn btn-accent" style="flex:0.8; font-weight:800;">
+              🌐 8P Room Lobby
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Card: Live Worm Preview & Hub Navigation -->
+        <div class="preview-panel">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <span style="font-size:0.72rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Active Loadout</span>
+              <span id="menu-skin-name" style="font-size:0.78rem; font-weight:800; color:#34d399;">Emerald Viper</span>
+            </div>
+            <div class="preview-canvas-box">
+              <canvas id="menu-preview-canvas" width="380" height="115"></canvas>
+            </div>
+          </div>
+
+          <div class="menu-nav-grid">
+            <button id="btn-open-customizer" type="button" class="btn">
+              🎨 Skins &amp; Eyes (22)
+            </button>
+            <button id="btn-open-shop" type="button" class="btn btn-accent">
+              ⚡ Shop &amp; Missions
+            </button>
+            <button id="btn-open-stats" type="button" class="btn">
+              🏅 Stats &amp; Trophies
+            </button>
+            <button id="btn-open-settings" type="button" class="btn">
+              ⚙️ Settings
+            </button>
+          </div>
+
+          <div style="font-size:0.72rem; color:var(--text-muted); background:rgba(9,13,22,0.55); padding:7px 10px; border-radius:8px;">
+            <strong>Controls:</strong> Steer with Touch Joystick, Mouse, or WASD. Hold <strong>⚡ Boost</strong>, <strong>Left Click</strong>, or <strong>Space</strong> to accelerate!
+          </div>
+        </div>
+      </div>
+
+      <footer class="menu-footer">
+        <span id="menu-net-status">Landscape Arena • 8-Player Multiplayer Ready (Offline AI Fallback Active)</span>
+        <span>105+ Free Skins (₹0) • 8 Dynamic Arenas • Auto Screen Fit</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- IN-GAME AUTO-FIT LANDSCAPE HUD OVERLAY -->
+  <section id="hud-screen" class="hidden">
+    <div class="hud-top-row">
+      <div class="hud-stats-cluster">
+        <div class="hud-pill">
+          <span class="hud-pill-label">Score</span>
+          <span id="hud-score" class="hud-pill-value">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-pill-label">Length</span>
+          <span id="hud-length" class="hud-pill-value">24</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-pill-label">Rank</span>
+          <span id="hud-rank" class="hud-pill-value" style="color:#fde047;">#1 / 21</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-pill-label">KOs</span>
+          <span id="hud-kills" class="hud-pill-value" style="color:#f43f5e;">0</span>
+        </div>
+        <div class="hud-pill">
+          <span id="hud-mode-badge" class="hud-pill-label">SURVIVAL</span>
+          <span id="hud-timer" class="hud-pill-value">0:00</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-pill-label">Soundtrack</span>
+          <span id="hud-music-track" class="hud-pill-value" style="font-size:0.8rem; color:#34d399;">🎵 NORMAL</span>
+        </div>
+        <div id="hud-fps" class="hud-pill" style="min-width:60px;">
+          <span class="hud-pill-label">Perf</span>
+          <span class="hud-pill-value" style="font-size:0.84rem; color:#38bdf8;">60 FPS</span>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="hud-leaderboard">
+          <div class="hud-lb-title">👑 Top Arena Worms</div>
+          <div id="hud-leaderboard-list"></div>
+        </div>
+        <button id="btn-hud-pause" type="button" class="btn btn-icon hud-interactive" title="Pause Game (Esc)">⏸</button>
+      </div>
+    </div>
+
+    <div id="hud-bottom-row" class="hud-bottom-row">
+      <div id="hud-powerups-list" class="hud-powerups-col"></div>
+
+      <div class="hud-right-bottom">
+        <button id="btn-hud-boost" type="button" class="hud-interactive">
+          <span style="font-size:1.3rem;">⚡</span>
+          <span>BOOST</span>
+        </button>
+        <div id="minimap-container">
+          <canvas id="minimap-canvas" width="140" height="140"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8-PLAYER PUBLIC & PRIVATE MULTIPLAYER LOBBY MODAL -->
+  <div id="multiplayer-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div class="modal-title">🌐 8-Player Multiplayer Lobby</div>
+        <button id="btn-close-multiplayer" type="button" class="btn">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span id="mp-room-badge" class="free-badge">PUBLIC ROOM: PUB-101 (8/8)</span>
+          <button id="btn-mp-copy-code" type="button" class="btn" style="padding:5px 10px; font-size:0.74rem;">📋 Copy Room Code</button>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button id="btn-mp-public" type="button" class="btn btn-primary" style="flex:1;">🌐 Public Matchmaking</button>
+          <button id="btn-mp-create-private" type="button" class="btn btn-accent" style="flex:1;">🔒 Create Private Room</button>
+        </div>
+
+        <div class="input-row" style="margin-bottom:12px;">
+          <input id="mp-room-code-input" type="text" class="text-input" maxlength="6" placeholder="Enter 6-Char Room Code..." style="text-transform:uppercase;" />
+          <button id="btn-mp-join-private" type="button" class="btn">Join Private Room</button>
+        </div>
+
+        <h3 style="font-size:0.84rem; font-weight:800; margin-bottom:6px;">Room Players (Max 8 • Empty Slots Filled by [AI])</h3>
+        <div id="mp-players-list" class="settings-list" style="margin-bottom:12px; max-height:190px; overflow-y:auto;"></div>
+
+        <div style="display:flex; gap:8px;">
+          <button id="btn-mp-start-match" type="button" class="btn btn-primary" style="flex:1.5;">▶ Start 8-Player Arena Match</button>
+          <button id="btn-mp-leave" type="button" class="btn btn-danger" style="flex:0.7;">Leave Room</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="pause-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div class="modal-title">⏸ Match Paused (Music Ducked)</div>
+      </div>
+      <div class="modal-body">
+        <div class="gameover-stats-grid" style="grid-template-columns:repeat(3, 1fr);">
+          <div class="go-stat-box">
+            <div class="go-stat-label">Score</div>
+            <div id="pause-score" class="go-stat-val">0</div>
+          </div>
+          <div class="go-stat-box">
+            <div class="go-stat-label">Length</div>
+            <div id="pause-length" class="go-stat-val">24</div>
+          </div>
+          <div class="go-stat-box">
+            <div class="go-stat-label">Rank</div>
+            <div id="pause-rank" class="go-stat-val">#1</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+          <button id="btn-resume-game" type="button" class="btn btn-primary">▶ Resume Match</button>
+          <button id="btn-pause-restart" type="button" class="btn">🔄 Restart Match</button>
+          <button id="btn-pause-settings" type="button" class="btn">⚙️ Game Settings</button>
+          <button id="btn-pause-menu" type="button" class="btn btn-danger">🏠 Exit to Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameover-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">🏁 Arena Run Complete</div>
+          <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">
+            <span id="go-mode-name">Classic Survival</span> • <span id="go-reason">Defeated</span>
+          </div>
+        </div>
+        <span id="go-new-record-badge" class="level-badge hidden" style="background:#f59e0b;">NEW RECORD!</span>
+      </div>
+      <div class="modal-body">
+        <div class="gameover-stats-grid">
+          <div class="go-stat-box">
+            <div class="go-stat-label">Final Score</div>
+            <div id="go-final-score" class="go-stat-val" style="color:#34d399;">0</div>
+          </div>
+          <div class="go-stat-box">
+            <div class="go-stat-label">Mode Record</div>
+            <div id="go-best-score" class="go-stat-val" style="color:#fde047;">0</div>
+          </div>
+          <div class="go-stat-box">
+            <div class="go-stat-label">Max Length</div>
+            <div id="go-max-length" class="go-stat-val">24</div>
+          </div>
+          <div class="go-stat-box">
+            <div class="go-stat-label">Survival Time</div>
+            <div id="go-survival-time" class="go-stat-val">0:00</div>
+          </div>
+          <div class="go-stat-box">
+            <div class="go-stat-label">Final Rank</div>
+            <div id="go-final-rank" class="go-stat-val">#1</div>
+          </div>
+          <div class="go-stat-box">
+            <div class="go-stat-label">Rivals KO'd</div>
+            <div id="go-kills" class="go-stat-val" style="color:#f43f5e;">0</div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-around; background:rgba(9,13,22,0.6); padding:8px; border-radius:10px; margin-bottom:10px;">
+          <span style="font-weight:800; color:#fde047;">🪙 Coins: <span id="go-coins-earned">+15</span></span>
+          <span style="font-weight:800; color:#38bdf8;">✨ Earned: <span id="go-xp-earned">+50 XP</span></span>
+        </div>
+
+        <div id="go-achievements-box" class="hidden" style="margin-bottom:10px;"></div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btn-gameover-restart" type="button" class="btn btn-primary" style="flex:1;">🔄 Play Again</button>
+          <button id="btn-gameover-customizer" type="button" class="btn">🎨 Skins</button>
+          <button id="btn-gameover-menu" type="button" class="btn">🏠 Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORM CUSTOMIZATION STUDIO (105+ SKINS + EYES + FACES + ACCESSORIES + PATTERNS) -->
+  <div id="customizer-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">🎨 Worm Customization Studio (105+ Skins • ₹0 Free)</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="free-badge">PRICE: ₹0 (FREE)</span>
+          <div class="coin-pill">🪙 <span id="customizer-coins">500</span></div>
+          <button id="btn-close-customizer" type="button" class="btn">✕ Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns: 1fr 1.2fr; gap:14px; align-items:center; margin-bottom:12px; background:rgba(9,13,22,0.55); padding:10px; border-radius:12px;">
+          <div class="preview-canvas-box" style="height:105px;">
+            <canvas id="customizer-preview-canvas" width="340" height="105"></canvas>
+          </div>
+          <div>
+            <div id="customizer-selected-title" style="font-size:1.05rem; font-weight:900; color:#34d399;">Emerald Viper</div>
+            <p id="customizer-selected-desc" style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
+              Classic agile arena serpent with vibrant emerald scales.
+            </p>
+          </div>
+        </div>
+
+        <h3 style="font-size:0.88rem; font-weight:800; margin-bottom:6px;">Worm Skins (105 Original Designs • ₹0 Free)</h3>
+        <div id="skin-filter-tabs" class="filter-tabs"></div>
+        <div id="skins-grid" class="items-grid" style="margin-bottom:16px;"></div>
+
+        <h3 style="font-size:0.88rem; font-weight:800; margin-bottom:6px;">Eye Styles (8 • ₹0 Free)</h3>
+        <div id="eyes-grid" class="items-grid" style="margin-bottom:16px;"></div>
+
+        <h3 style="font-size:0.88rem; font-weight:800; margin-bottom:6px;">Face Expressions (6 • ₹0 Free)</h3>
+        <div id="faces-grid" class="items-grid" style="margin-bottom:16px;"></div>
+
+        <h3 style="font-size:0.88rem; font-weight:800; margin-bottom:6px;">Head Accessories (6 • ₹0 Free)</h3>
+        <div id="accessories-grid" class="items-grid" style="margin-bottom:16px;"></div>
+
+        <h3 style="font-size:0.88rem; font-weight:800; margin-bottom:6px;">Body Pattern Overrides (7 • ₹0 Free)</h3>
+        <div id="patterns-grid" class="items-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLETE 10-CATEGORY FREE IN-GAME SHOP MODAL -->
+  <div id="shop-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">🛒 Premium In-Game Shop &amp; Inventory (All Items ₹0)</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="free-badge">PHASE 1: ₹0 FREE MODE</span>
+          <div class="coin-pill">🪙 <span id="shop-coins">500</span></div>
+          <button id="btn-close-shop" type="button" class="btn">✕ Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns: 1fr 1.3fr; gap:14px; align-items:center; margin-bottom:12px; background:rgba(9,13,22,0.6); padding:10px; border-radius:12px; border:1px solid var(--border-subtle);">
+          <div class="preview-canvas-box" style="height:100px;">
+            <canvas id="shop-preview-canvas" width="340" height="100"></canvas>
+          </div>
+          <div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="shop-selected-title" style="font-size:1rem; font-weight:900; color:#38bdf8;">Emerald Viper</span>
+              <span class="free-badge">₹0 • FREE</span>
+            </div>
+            <p id="shop-selected-desc" style="font-size:0.76rem; color:var(--text-muted); margin-top:4px;">
+              Preview and unlock any of the 105+ Skins, Eyes, Faces, Patterns, Trails, Particle FX, Food FX, Victory FX, Titles &amp; Badges for ₹0!
+            </p>
+          </div>
+        </div>
+
+        <div id="shop-category-tabs" class="filter-tabs" style="margin-bottom:12px;">
+          <button type="button" class="tab-btn shop-cat-btn active" data-cat="skins">🐍 A. Worm Skins (32)</button>
+          <button type="button" class="tab-btn shop-cat-btn" data-cat="customization">👑 B. Customization (19)</button>
+          <button type="button" class="tab-btn shop-cat-btn" data-cat="powerups">⚡ C. Power-Ups (5)</button>
+          <button type="button" class="tab-btn shop-cat-btn" data-cat="specials">🌟 D. Special Items (8)</button>
+          <button type="button" class="tab-btn shop-cat-btn" data-cat="missions">🎯 Missions &amp; Log</button>
+        </div>
+
+        <div id="shop-section-skins">
+          <div id="shop-skins-grid" class="items-grid"></div>
+        </div>
+
+        <div id="shop-section-custom" class="hidden">
+          <div id="shop-custom-grid" class="items-grid"></div>
+        </div>
+
+        <div id="shop-section-powerups" class="hidden">
+          <div id="upgrades-grid" class="items-grid"></div>
+        </div>
+
+        <div id="shop-section-specials" class="hidden">
+          <div id="shop-specials-grid" class="items-grid"></div>
+        </div>
+
+        <div id="shop-section-missions" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="font-size:0.88rem; font-weight:800;">🎯 Daily &amp; Weekly Arena Missions</h3>
+            <button id="btn-refresh-missions" type="button" class="btn" style="padding:5px 11px; font-size:0.74rem;">🔄 New Missions</button>
+          </div>
+          <div id="missions-list" class="settings-list" style="margin-bottom:14px;"></div>
+
+          <h3 style="font-size:0.88rem; font-weight:800; margin-bottom:6px;">📜 Recent Shop Transactions</h3>
+          <div id="shop-history-list" class="settings-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER PROFILE, DAILY REWARDS, LEADERBOARDS & ACHIEVEMENTS MODAL -->
+  <div id="stats-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">🏅 Player Profile, Leaderboards &amp; Trophies</div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">
+            <span id="profile-title-badge">🐍 NovaWorm • [Arena Challenger]</span> • <span id="profile-player-id">ID: WA-001</span>
+          </div>
+        </div>
+        <button id="btn-close-stats" type="button" class="btn">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <!-- Daily Login Streak Banner -->
+        <div class="setting-row" style="margin-bottom:14px; background:rgba(16,185,129,0.14); border-color:#10b981;">
+          <div>
+            <div style="font-weight:800; font-size:0.88rem;">📅 Daily Login Streak Rewards</div>
+            <div id="login-streak-text" style="font-size:0.74rem; color:#6ee7b7; margin-top:2px;">🔥 Streak Day 1 • +100 Coins &amp; XP</div>
+          </div>
+          <button id="btn-claim-daily-login" type="button" class="btn btn-primary">🎁 Claim Daily Login Reward</button>
+        </div>
+
+        <!-- Global, Weekly & Friends Leaderboards -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="font-size:0.88rem; font-weight:800;">🌍 Arena Rankings &amp; Leaderboards</h3>
+          <div id="leaderboard-tabs" style="display:flex; gap:6px;">
+            <button type="button" class="tab-btn lb-tab-btn active" data-lb="global">🌍 Global</button>
+            <button type="button" class="tab-btn lb-tab-btn" data-lb="weekly">📅 Weekly</button>
+            <button type="button" class="tab-btn lb-tab-btn" data-lb="friends">👥 Friends</button>
+          </div>
+        </div>
+        <div id="leaderboard-table-body" class="settings-list" style="margin-bottom:16px;"></div>
+
+        <h3 style="font-size:0.88rem; font-weight:800; margin-bottom:8px;">📊 Personal Career Statistics</h3>
+        <div id="stats-grid" class="gameover-stats-grid" style="grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); margin-bottom:16px;"></div>
+
+        <h3 style="font-size:0.88rem; font-weight:800; margin-bottom:8px;">🏆 Arena Achievements (12)</h3>
+        <div id="achievements-grid" class="items-grid" style="margin-bottom:16px;"></div>
+
+        <h3 style="font-size:0.88rem; font-weight:800; margin-bottom:6px;">🕹️ Recent Match History</h3>
+        <div id="match-history-list" class="settings-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Game &amp; Audio Settings</div>
+        <button id="btn-close-settings" type="button" class="btn">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-list">
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">3D Graphics Quality Preset</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Overall 3D PBR lighting, flora &amp; shader preset</div>
+            </div>
+            <select id="setting-graphics">
+              <option value="ultra">Ultra (Max 3D + Soft Shadows)</option>
+              <option value="high" selected>High (60 FPS Glow)</option>
+              <option value="medium">Medium (Balanced)</option>
+              <option value="low">Low (Max Performance)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">3D Camera Perspective</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Tilted 3D follow angle &amp; elevation</div>
+            </div>
+            <select id="setting-camera-tilt">
+              <option value="cinematic_55" selected>Cinematic 3D Tilt (55°)</option>
+              <option value="chase_45">Action 3D Chase (45°)</option>
+              <option value="tactical_68">Tactical High 3D (68°)</option>
+              <option value="classic_2d">Classic Top-Down (90°)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">3D Shadow Quality</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Soft directional &amp; contact shadows</div>
+            </div>
+            <select id="setting-shadow-quality">
+              <option value="ultra">Ultra (2048px Soft PCF)</option>
+              <option value="high" selected>High (Soft Shadows)</option>
+              <option value="medium">Medium (Standard)</option>
+              <option value="low">Low (Fast Shadows)</option>
+              <option value="off">Off (Disabled)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">3D Texture &amp; Material Quality</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">PBR surface detail, scales &amp; terrain</div>
+            </div>
+            <select id="setting-texture-quality">
+              <option value="ultra">Ultra (Anisotropic PBR)</option>
+              <option value="high" selected>High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">3D Effects &amp; Bloom Quality</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Rim lighting, portal glow &amp; specular FX</div>
+            </div>
+            <select id="setting-effects-quality">
+              <option value="ultra">Ultra</option>
+              <option value="high" selected>High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">Rendering Resolution Scale</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Internal WebGL/Canvas pixel density</div>
+            </div>
+            <select id="setting-resolution-scale">
+              <option value="1.25">125% (Supersampled)</option>
+              <option value="1" selected>100% (Native HD)</option>
+              <option value="0.75">75% (Performance)</option>
+              <option value="0.5">50% (Battery Saver)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">3D Particle &amp; Flora Density</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">3D grass tufts, flowers, rocks &amp; trails</div>
+            </div>
+            <select id="setting-particle-density">
+              <option value="ultra">Ultra (Max 3D Flora)</option>
+              <option value="high" selected>High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div style="font-weight:800; font-size:0.86rem;">WebGL Anti-Aliasing (MSAA)</div>
+            <input id="setting-antialias-toggle" type="checkbox" checked style="width:20px; height:20px;" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">Adaptive Auto-Quality (60 FPS Target)</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Automatically scales resolution if FPS drops</div>
+            </div>
+            <input id="setting-auto-quality-toggle" type="checkbox" checked style="width:20px; height:20px;" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">AI Opponent Difficulty</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Reaction speed &amp; hunting tactics</div>
+            </div>
+            <select id="setting-ai-difficulty">
+              <option value="easy">Easy (Casual)</option>
+              <option value="normal" selected>Normal (Balanced)</option>
+              <option value="hard">Hard (Aggressive)</option>
+              <option value="expert">Expert (Apex Hunters)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">Sound Effects (SFX)</div>
+              <input id="setting-sound-volume" type="range" min="0" max="1" step="0.05" value="0.8" />
+            </div>
+            <input id="setting-sound-toggle" type="checkbox" checked style="width:20px; height:20px;" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">Original Synthwave Soundtrack</div>
+              <input id="setting-music-volume" type="range" min="0" max="1" step="0.05" value="0.45" />
+            </div>
+            <input id="setting-music-toggle" type="checkbox" checked style="width:20px; height:20px;" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">Soundtrack Preview</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Test all 5 original electronic tracks</div>
+            </div>
+            <select id="setting-music-track-preview">
+              <option value="menu">Track 1: Main Menu</option>
+              <option value="normal">Track 2: Normal Gameplay</option>
+              <option value="intense">Track 3: Intense Gameplay</option>
+              <option value="gameover">Track 4: Game Over</option>
+              <option value="victory">Track 5: Victory Fanfare</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">Touch Controls Layout</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Position of Boost button &amp; Minimap</div>
+            </div>
+            <select id="setting-control-layout">
+              <option value="right_boost">Right-Hand Boost (Default)</option>
+              <option value="left_boost">Left-Hand Boost</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">Language</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Interface localization</div>
+            </div>
+            <select id="setting-language">
+              <option value="en">English (EN)</option>
+              <option value="es">Español (ES)</option>
+              <option value="hi">हिन्दी (HI)</option>
+              <option value="ja">日本語 (JA)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div style="font-weight:800; font-size:0.86rem;">Haptic Vibration</div>
+            <input id="setting-vibration-toggle" type="checkbox" checked style="width:20px; height:20px;" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">Turning Sensitivity (<span id="setting-sensitivity-val">1.0x</span>)</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Responsiveness of worm steering</div>
+            </div>
+            <input id="setting-sensitivity" type="range" min="0.6" max="1.6" step="0.1" value="1.0" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">Practice Mode Speed (<span id="setting-practice-speed-val">100%</span>)</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Custom speed multiplier in Practice Mode</div>
+            </div>
+            <input id="setting-practice-speed" type="range" min="0.6" max="1.8" step="0.1" value="1.0" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">Practice Mode AI Rivals (<span id="setting-practice-ai-val">14</span>)</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Number of bots in Practice Mode</div>
+            </div>
+            <input id="setting-practice-ai" type="range" min="0" max="25" step="1" value="14" />
+          </div>
+
+          <div class="setting-row">
+            <div style="font-weight:800; font-size:0.86rem;">Show Arena Minimap</div>
+            <input id="setting-minimap-toggle" type="checkbox" checked style="width:20px; height:20px;" />
+          </div>
+
+          <div class="setting-row">
+            <div style="font-weight:800; font-size:0.86rem;">Show FPS Counter</div>
+            <input id="setting-fps-toggle" type="checkbox" checked style="width:20px; height:20px;" />
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:4px;">
+            <button id="btn-toggle-fullscreen" type="button" class="btn" style="flex:1;">⛶ Fullscreen Mode</button>
+            <button id="btn-reset-progress" type="button" class="btn btn-danger" style="flex:1;">Reset All Saved Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular ES6+ Game Scripts -->
+  <script src="js/shop-config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/food.js"></script>
+  <script src="js/powerups.js"></script>
+  <script src="js/worm.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/collision.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/assets3d.js"></script>
+  <script src="js/renderer3d.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
