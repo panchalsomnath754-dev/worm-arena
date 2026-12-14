@@ -786,6 +786,12 @@
   <script src="js/player.js"></script>
   <script src="js/ai.js"></script>
   <script src="js/collision.js"></script>
+  <script>
+    // Multiplayer server cha URL. Server host kelyavar ithe takaycha.
+    // Udaharan: window.WORM_ARENA_SERVER_URL = 'wss://worm-arena-server.onrender.com';
+    // Rikama thevlyas game offline (local AI) mode madhe chalta rahil.
+    window.WORM_ARENA_SERVER_URL = window.WORM_ARENA_SERVER_URL || '';
+  </script>
   <script src="js/network.js"></script>
   <script src="js/assets3d.js"></script>
   <script src="js/renderer3d.js"></script>

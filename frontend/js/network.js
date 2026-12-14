@@ -24,7 +24,7 @@ window.WormArena = window.WormArena || {};
       this.connected = false;
       this.localPlayerId = null;
       this.socket = null;
-      this.serverUrl = 'ws://localhost:8080';
+      this.serverUrl = (typeof window !== 'undefined' && window.WORM_ARENA_SERVER_URL) || 'ws://localhost:8080';
       this.latencyMs = 0;
       this.pingIntervalId = null;
       this.reconnectToken = 'rc_' + Math.random().toString(36).slice(2, 10);
@@ -168,8 +168,34 @@ window.WormArena = window.WormArena || {};
       };
     }
 
-    tryConnectBackend(url = 'ws://localhost:8080') {
-      this.serverUrl = url;
+    /**
+     * Server URL tharvto. Priority: argument > window.WORM_ARENA_SERVER_URL > this.serverUrl.
+     * Page https:// varun aali tar ws:// chalta nahi (mixed content block hoto),
+     * mhanun tithun wss:// madhe badalun ghetla jato.
+     */
+    getServerUrl(override) {
+      const candidate = override || this.serverUrl;
+      if (!candidate) {
+        return '';
+      }
+      const loc = (typeof window !== 'undefined' && window.location) ? window.location : null;
+      if (!loc || !loc.protocol) {
+        return candidate;
+      }
+      if (loc.protocol === 'https:' && /^ws:\/\//i.test(candidate)) {
+        return 'wss://' + candidate.slice(5);
+      }
+      return candidate;
+    }
+
+    tryConnectBackend(url) {
+      const target = this.getServerUrl(url);
+      this.serverUrl = target;
+      if (!target) {
+        this.connected = false;
+        this.mode = 'local_ai';
+        return;
+      }
       const proto = (typeof window !== 'undefined' && window.location && window.location.protocol) ? window.location.protocol : '';
       if (proto !== 'http:' && proto !== 'https:' && !window.WORM_ARENA_WS_ENABLED) {
         this.connected = false;
@@ -180,7 +206,7 @@ window.WormArena = window.WormArena || {};
         if (this.socket) {
           try { this.socket.close(); } catch (e) {}
         }
-        this.socket = new WebSocket(url);
+        this.socket = new WebSocket(target);
         this.socket.onopen = () => {
           this.connected = true;
           this.mode = 'websocket';
