@@ -1,0 +1,458 @@
+/* ==========================================================================
+   WORM ARENA v1.3 – Bright, minimal, thumb-friendly UI
+   He file sarvat shevti load hote, mhanun aadhiche rules override karte.
+   ========================================================================== */
+
+:root {
+  --bg-panel: rgba(23, 36, 58, 0.94);
+  --bg-card: rgba(34, 50, 78, 0.9);
+  --bg-card-hover: rgba(52, 72, 106, 0.95);
+  --border-subtle: rgba(125, 211, 252, 0.26);
+  --border-glow: rgba(56, 189, 248, 0.7);
+  --text-main: #ffffff;
+  --text-muted: #b6c6da;
+
+  --bright-emerald: #22c55e;
+  --bright-cyan: #06b6d4;
+  --bright-blue: #3b82f6;
+  --bright-violet: #8b5cf6;
+  --bright-amber: #fbbf24;
+
+  --tap-min: 48px;
+  --radius-lg: 18px;
+  --radius-md: 13px;
+}
+
+/* ---------- Menu shell: jasta jaga, kami ujvi jaaga ---------- */
+#main-menu-screen {
+  background: radial-gradient(circle at 50% 30%, rgba(10, 22, 40, 0.55) 0%, rgba(4, 8, 16, 0.92) 100%);
+  padding: max(4px, var(--safe-top)) max(8px, var(--safe-right)) max(4px, var(--safe-bottom)) max(8px, var(--safe-left));
+}
+
+#menu-fit-stage {
+  width: min(1120px, 100%);
+  gap: 7px;
+}
+
+/* ---------- Top bar ---------- */
+.menu-top-bar {
+  gap: 6px;
+}
+
+.profile-pill {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(6, 182, 212, 0.14));
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.level-badge {
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  font-size: 0.72rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(139, 92, 246, 0.5);
+}
+
+.xp-bar-bg {
+  height: 7px;
+  background: rgba(148, 163, 184, 0.25);
+}
+
+.xp-bar-fill {
+  background: linear-gradient(90deg, #34d399, #38bdf8);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.6);
+}
+
+.free-badge {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(249, 115, 22, 0.18));
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+  font-size: 0.68rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.coin-pill {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(245, 158, 11, 0.18));
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 900;
+  color: #fde047;
+}
+
+/* ---------- Panels: ujval, halake ---------- */
+.hero-panel,
+.preview-panel {
+  background: linear-gradient(160deg, rgba(30, 46, 74, 0.94) 0%, rgba(15, 26, 44, 0.96) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.3);
+  border-radius: var(--radius-lg);
+  padding: 12px 16px;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.menu-center-wrap {
+  gap: 10px;
+  grid-template-columns: 1.2fr 0.8fr;
+}
+
+.game-logo-title {
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  background: linear-gradient(135deg, #4ade80 0%, #38bdf8 55%, #fbbf24 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 12px rgba(56, 189, 248, 0.35));
+}
+
+.game-logo-sub {
+  font-size: 0.72rem;
+  margin-top: 0;
+  margin-bottom: 6px;
+  color: #9fb3c8;
+}
+
+/* ---------- Input + record pill ---------- */
+.input-row {
+  gap: 7px;
+  margin-bottom: 7px;
+}
+
+.text-input {
+  min-height: 40px;
+  background: rgba(8, 15, 26, 0.9);
+  border: 1.5px solid rgba(125, 211, 252, 0.28);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #fff;
+  touch-action: manipulation;
+}
+
+.text-input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+}
+
+.hud-pill {
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(251, 146, 60, 0.1));
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+/* ---------- Mode grid: mothi buttons, kami text ---------- */
+.mode-grid {
+  gap: 7px;
+  margin-bottom: 7px;
+}
+
+.mode-select-btn {
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid rgba(125, 211, 252, 0.22);
+  background: rgba(26, 40, 64, 0.9);
+  justify-content: center;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.mode-select-btn:active {
+  transform: scale(0.97);
+}
+
+.mode-select-btn .mode-name {
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* Minimal: description fakt nivarlelya mode sathi */
+.mode-select-btn .mode-tag {
+  display: none;
+}
+
+.mode-select-btn.active .mode-tag {
+  display: block;
+  font-size: 0.62rem;
+  color: #a7f3d0;
+  margin-top: 3px;
+}
+
+.mode-select-btn.active {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.32), rgba(6, 182, 212, 0.24));
+  border-color: #34d399;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.45), 0 6px 18px rgba(16, 185, 129, 0.3);
+}
+
+.mode-desc-banner {
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: #d7e3f1;
+  background: rgba(8, 15, 26, 0.6);
+  border-left: 3px solid #38bdf8;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+/* ---------- Buttons: ujval, mothе, lagech dabnare ---------- */
+.btn {
+  min-height: var(--tap-min);
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  font-size: 0.86rem;
+  border: 1.5px solid rgba(125, 211, 252, 0.3);
+  background: rgba(34, 50, 78, 0.95);
+  color: #eaf2fb;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, filter 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn:active {
+  transform: scale(0.96);
+  filter: brightness(1.15);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #22c55e 0%, #06b6d4 100%);
+  border: none;
+  color: #04140a;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.42);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  border: none;
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(59, 130, 246, 0.42);
+}
+
+.play-btn-large {
+  min-height: 54px;
+  font-size: 1.02rem;
+  letter-spacing: 0.04em;
+  border-radius: 15px;
+}
+
+.btn-icon {
+  min-width: var(--tap-min);
+  min-height: 40px;
+  border-radius: 999px;
+  font-size: 1rem;
+}
+
+/* ---------- Preview + nav ---------- */
+.preview-canvas-box {
+  height: 104px;
+  border: 1.5px solid rgba(125, 211, 252, 0.26);
+  background: radial-gradient(circle at 50% 40%, rgba(6, 182, 212, 0.16), #060b14 75%);
+}
+
+.menu-nav-grid {
+  gap: 8px;
+}
+
+.menu-nav-grid .btn {
+  min-height: 46px;
+  font-size: 0.84rem;
+}
+
+.menu-howto-btn {
+  min-height: 46px;
+  font-size: 0.86rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.2), rgba(6, 182, 212, 0.16));
+  border: 1.5px solid rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.menu-howto-btn:active {
+  transform: scale(0.97);
+  filter: brightness(1.2);
+}
+
+.menu-footer {
+  font-size: 0.66rem;
+  opacity: 0.55;
+}
+
+/* ---------- Tutorial card: ujval ---------- */
+.tut-card {
+  background: linear-gradient(160deg, #16243c 0%, #0d1728 100%);
+  border: 1.5px solid rgba(52, 211, 153, 0.55);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(56, 189, 248, 0.18);
+}
+
+.tut-title {
+  font-size: 1.3rem;
+  color: #ffffff;
+}
+
+.tut-text {
+  font-size: 0.94rem;
+  color: #c3d2e4;
+}
+
+.tut-actions .btn {
+  min-height: 50px;
+}
+
+#btn-gameover-share {
+  background: linear-gradient(135deg, #22c55e 0%, #06b6d4 100%);
+  color: #04140a;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.4);
+}
+
+/* ---------- Modals: ujval ani sopa ---------- */
+.modal-card {
+  background: linear-gradient(160deg, rgba(28, 43, 70, 0.97), rgba(13, 22, 38, 0.98));
+  border: 1.5px solid rgba(125, 211, 252, 0.3);
+}
+
+.modal-title {
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+/* ==========================================================================
+   Responsive: chhote landscape phone sathi compact + mothe buttons
+   ========================================================================== */
+
+/* Kami ujvi jaaga (phone landscape) */
+@media (max-height: 520px) {
+  #menu-fit-stage {
+    gap: 5px;
+  }
+
+  .hero-panel,
+  .preview-panel {
+    padding: 9px 12px;
+  }
+
+  .game-logo-sub,
+  .menu-footer {
+    display: none;
+  }
+
+  .mode-select-btn {
+    min-height: 42px;
+    padding: 6px 8px;
+  }
+
+  .mode-select-btn .mode-name {
+    font-size: 0.72rem;
+  }
+
+  .play-btn-large {
+    min-height: 46px;
+    font-size: 0.92rem;
+  }
+
+  .preview-canvas-box {
+    height: 78px;
+  }
+
+  .menu-nav-grid .btn,
+  .menu-howto-btn {
+    min-height: 40px;
+    font-size: 0.78rem;
+  }
+
+  .mode-desc-banner {
+    display: none;
+  }
+
+  .btn-icon {
+    min-height: 36px;
+  }
+}
+
+/* Khup chhota screen */
+@media (max-height: 400px) {
+  .preview-canvas-box {
+    height: 62px;
+  }
+
+  .mode-select-btn {
+    min-height: 38px;
+  }
+
+  .play-btn-large {
+    min-height: 42px;
+  }
+}
+
+/* Narrow screen: preview canvas lapa, pan buttons sarv theva */
+@media (max-width: 760px) {
+  .menu-center-wrap {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 7px;
+  }
+
+  .preview-canvas-box {
+    display: none;
+  }
+
+  .preview-panel {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .menu-nav-grid .btn {
+    font-size: 0.7rem;
+    min-height: 38px;
+    padding: 4px 6px;
+  }
+
+  .menu-howto-btn {
+    min-height: 38px;
+    font-size: 0.72rem;
+  }
+}
+
+/* Touch device: hover effects nako, tap lagech ho */
+@media (hover: none) {
+  .btn:hover,
+  .mode-select-btn:hover {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Khup chhoti width: mode buttons 2 columns madhe (mothe, sopa) */
+@media (max-width: 700px) {
+  .mode-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .mode-select-btn {
+    min-height: 40px;
+    padding: 5px 8px;
+  }
+
+  .mode-select-btn .mode-name {
+    font-size: 0.7rem;
+  }
+}
+
+/* Chhoti width: play/lobby buttons cha text fit kara, loadout header lapa */
+@media (max-width: 700px) {
+  #btn-play,
+  #btn-open-multiplayer {
+    font-size: 0.74rem;
+    padding: 4px 6px;
+    white-space: normal;
+    line-height: 1.15;
+  }
+
+  .preview-panel > div:first-child {
+    display: none;
+  }
+}
