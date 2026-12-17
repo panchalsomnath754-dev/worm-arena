@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/menu.css" />
   <link rel="stylesheet" href="css/game.css" />
+  <link rel="stylesheet" href="css/upgrade.css" />
   <script src="vendor/three.min.js"></script>
   <script src="vendor/GLTFLoader.js"></script>
 </head>
@@ -200,9 +201,7 @@
             </button>
           </div>
 
-          <div style="font-size:0.72rem; color:var(--text-muted); background:rgba(9,13,22,0.55); padding:7px 10px; border-radius:8px;">
-            <strong>Controls:</strong> Steer with Touch Joystick, Mouse, or WASD. Hold <strong>⚡ Boost</strong>, <strong>Left Click</strong>, or <strong>Space</strong> to accelerate!
-          </div>
+          <button id="btn-menu-howto" type="button" class="menu-howto-btn">❓ Kase khelaycha? (How to Play)</button>
         </div>
       </div>
 
@@ -384,10 +383,13 @@
         <div id="go-achievements-box" class="hidden" style="margin-bottom:10px;"></div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button id="btn-gameover-restart" type="button" class="btn btn-primary" style="flex:1;">🔄 Play Again</button>
-          <button id="btn-gameover-customizer" type="button" class="btn">🎨 Skins</button>
-          <button id="btn-gameover-menu" type="button" class="btn">🏠 Main Menu</button>
-        </div>
+            <button id="btn-gameover-restart" type="button" class="btn btn-primary" style="flex:1;">🔄 Play Again</button>
+            <button id="btn-gameover-customizer" type="button" class="btn">🎨 Skins</button>
+            <button id="btn-gameover-menu" type="button" class="btn">🏠 Main Menu</button>
+          </div>
+          <div class="go-share-row">
+            <button id="btn-gameover-share" type="button" class="btn">📤 Score Share kara</button>
+          </div>
       </div>
     </div>
   </div>
@@ -798,5 +800,21 @@
   <script src="js/game.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
+  <!-- TUTORIAL OVERLAY (pahila khel / How to Play) -->
+  <div id="tutorial-overlay" class="hidden">
+    <div class="tut-card">
+      <span id="tut-step-badge" class="tut-step-badge">Step 1 / 4</span>
+      <div id="tut-icon" class="tut-icon">🕹️</div>
+      <h2 id="tut-title" class="tut-title">Worm halva</h2>
+      <p id="tut-text" class="tut-text"></p>
+      <div id="tut-dots" class="tut-dots"></div>
+      <div class="tut-actions">
+        <button id="tut-skip" type="button" class="btn tut-skip">Skip</button>
+        <button id="tut-next" type="button" class="btn btn-primary">Pudhe →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/extras.js"></script>
 </body>
 </html>

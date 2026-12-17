@@ -2,6 +2,7 @@ package com.wormarena.game;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.os.Build;
 import android.os.Bundle;
@@ -94,7 +95,32 @@ public class MainActivity extends Activity {
 
         hideSystemUi();
         setContentView(webView);
+        webView.addJavascriptInterface(new ShareBridge(), "AndroidShare");
         webView.loadUrl("https://" + DOMAIN + "/index.html");
+    }
+
+    /**
+     * Score share karnyasathi Android cha khara share dialog ughadto.
+     * JavaScript madhun: window.AndroidShare.share("text")
+     */
+    public class ShareBridge {
+        @android.webkit.JavascriptInterface
+        public void share(final String text) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent send = new Intent(Intent.ACTION_SEND);
+                        send.setType("text/plain");
+                        send.putExtra(Intent.EXTRA_SUBJECT, "Worm Arena score");
+                        send.putExtra(Intent.EXTRA_TEXT, text);
+                        startActivity(Intent.createChooser(send, "Share score"));
+                    } catch (Exception e) {
+                        // share dialog ughadta ala nahi tar game thambu naye
+                    }
+                }
+            });
+        }
     }
 
     private WebResourceResponse serveAsset(String url) {

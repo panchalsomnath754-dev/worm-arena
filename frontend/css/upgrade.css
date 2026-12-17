@@ -1,0 +1,142 @@
+/* WORM ARENA v1.2 – Tutorial, Share & minimal UI additions */
+
+/* ---------- Tutorial overlay ---------- */
+#tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 8, 14, 0.86);
+  backdrop-filter: blur(6px);
+  padding: 16px;
+}
+
+#tutorial-overlay.hidden {
+  display: none;
+}
+
+.tut-card {
+  width: min(560px, 94vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: linear-gradient(160deg, #0d1622 0%, #101a26 100%);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 18px;
+  padding: 20px 22px 16px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+  text-align: center;
+}
+
+.tut-step-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  border-radius: 999px;
+  padding: 3px 12px;
+  margin-bottom: 10px;
+}
+
+.tut-icon {
+  font-size: 3rem;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.tut-title {
+  font-size: 1.22rem;
+  font-weight: 800;
+  color: #f1f5f9;
+  margin: 0 0 8px;
+}
+
+.tut-text {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #a9b6c6;
+  margin: 0 0 14px;
+}
+
+.tut-dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.tut-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.35);
+}
+
+.tut-dot.active {
+  background: #34d399;
+  width: 22px;
+  border-radius: 4px;
+}
+
+.tut-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.tut-actions .btn {
+  flex: 1;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.tut-skip {
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  color: #a9b6c6;
+}
+
+/* ---------- Game over: share row ---------- */
+.go-share-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.go-share-row .btn {
+  flex: 1;
+  min-height: 42px;
+  font-weight: 800;
+}
+
+#btn-gameover-share {
+  background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+  border: none;
+  color: #04120a;
+}
+
+/* ---------- Minimal menu tweaks ---------- */
+#main-menu-screen .menu-footer {
+  font-size: 0.68rem;
+  opacity: 0.65;
+}
+
+.menu-howto-btn {
+  width: 100%;
+  min-height: 38px;
+  font-weight: 800;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.menu-howto-btn:active {
+  transform: scale(0.98);
+}
